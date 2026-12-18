@@ -212,7 +212,6 @@ h2.step span{display:inline-grid;place-items:center;width:26px;height:26px;borde
 .toast{position:fixed;left:50%;bottom:90px;max-width:90vw;text-align:center;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:60;box-shadow:0 6px 20px #0004;transition:opacity .3s;pointer-events:none}
 .toast[hidden]{display:block;opacity:0}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 </head>
 <body>
 <div class="demo" id="demoBar" hidden>示範模式｜可以實際操作，資料不會寫入試算表、也不會寄信</div>
@@ -270,17 +269,7 @@ h2.step span{display:inline-grid;place-items:center;width:26px;height:26px;borde
         <div class="change" id="change"><span>找零</span><b id="changeAmt">—</b></div>
       </div>
       <div id="payTransfer" hidden>
-        <div class="bank">
-          <img id="payQr" alt="匯款 QR Code">
-          <div class="binfo">
-            <small>請顧客用銀行 App「掃描轉帳」，帳號和金額會自動帶入</small>
-            <div><span>銀行</span><b>新光銀行（103）青埔分行</b></div>
-            <div><span>帳號</span><b>1058108888828</b></div>
-            <div><span>戶名</span><b>逗點國際教育事業股份有限公司</b></div>
-            <div><span>金額</span><b class="amt" id="payAmt">$0</b></div>
-          </div>
-        </div>
-        <div class="field"><label for="last5">匯款帳號末五碼 *</label><input id="last5" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="請顧客出示轉帳完成畫面，填入對方帳號末五碼"></div>
+        <div class="field"><label for="last5">匯款帳號末五碼 *</label><input id="last5" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="請顧客出示轉帳完成畫面，填入帳號末五碼"></div>
       </div>
       <label class="check"><input type="checkbox" id="paid"> <span id="paidTxt">已收到現金並完成找零</span></label>
       <button class="btn" id="submit">完成訂單</button>
@@ -539,16 +528,8 @@ function setInv(k){
 document.querySelectorAll('#invTabs button').forEach(b=>b.onclick=()=>setInv(b.dataset.k));
 
 /* ---------- 付款方式：現金／匯款 ---------- */
-const HQ_BANK={code3:'103',acct:'1058108888828'};
-// TWQR 共通轉帳格式：帳號與金額會自動帶入銀行 App
-function twqr(code3,acct,amount){const p=['D5='+code3,'D6='+String(acct).padStart(16,'0'),'D10=901'];if(amount>0)p.unshift('D1='+Math.round(amount*100));return 'TWQRP://'+code3+'NTTransfer/158/02/V1?'+p.join('&')}
-function qrDataUrl(text){if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),cell=Math.max(4,Math.floor(440/(n+8))),m=cell*4,sz=n*cell+m*2;const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sz,sz);x.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(m+k*cell,m+r*cell,cell,cell);return c.toDataURL('image/png')}
-let pay='cash',qrFor=-1;
-function paintPay(){
-  if(pay!=='transfer')return;
-  const t=sum();$('payAmt').textContent=money(t);
-  if(t!==qrFor){qrFor=t;const u=t?qrDataUrl(twqr(HQ_BANK.code3,HQ_BANK.acct,t)):'';if(u)$('payQr').src=u;else $('payQr').removeAttribute('src')}
-}
+let pay='cash';
+function paintPay(){}
 function setPay(k){
   pay=k;
   document.querySelectorAll('#payTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
