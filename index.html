@@ -943,6 +943,8 @@ async function flush(manual){
 $('queueChip').onclick=()=>flush(true);
 window.addEventListener('online',()=>flush());
 setInterval(()=>flush(),20000);
+// 每分鐘向試算表更新一次庫存（試算表刪掉訂單後，這裡也會跟著補回）；有暫存未上傳的訂單時先不更新
+setInterval(()=>{if(!store.get(QK,[]).length&&$('cfModal').hidden)refreshStock()},60000);
 
 /* ---------- 本機今日紀錄 ---------- */
 const today=()=>new Date().toLocaleDateString('zh-TW');
