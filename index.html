@@ -102,6 +102,23 @@ h2.step span{display:inline-grid;place-items:center;width:26px;height:26px;borde
 h2.step i{font-style:normal}
 body.pr .bar{background:#3b1d5e}
 body.pr .bar button{background:#a855f7;color:#fff}
+.prbar.mbbar{background:#ccfbf1;color:#115e59;border-bottom-color:#5eead4}
+.prbar.mbbar button{border-color:#0d9488;color:#0f766e}
+body.mb .modesw button.on{background:#14b8a6;color:#fff}
+body.mb .top,body.mb .bar{background:#134e4a}
+body.mb .bar button{background:#14b8a6;color:#fff}
+body.mb h2.step span{background:#0f766e}
+body.mb .bags,body.mb .crow.gift,body.mb .crow.hint{display:none}
+.mbpanel{border:2px solid #99f6e4}
+.check.slim{padding:9px 12px;font-size:14.5px}
+.privacy{background:#f4f7fa;border-radius:10px;padding:8px 12px;font-size:13px;color:#3a4a5e;margin-top:-4px}
+.privacy summary{cursor:pointer;font-weight:700;color:#173455}
+.privacy p{margin:8px 0 2px;line-height:1.7}
+.prod.mbc img{aspect-ratio:1/1;object-fit:cover;padding:0}
+.prod .who{font-size:12.5px;color:#66768a}
+.prod .sold{display:inline-block;margin-top:3px;font-size:12px;font-weight:900;color:#fff;background:#b42318;border-radius:6px;padding:1px 8px}
+.prod.incart{border-color:#14b8a6}
+.prod .inc{display:inline-block;margin-top:3px;font-size:12px;font-weight:900;color:#0f766e;background:#ccfbf1;border-radius:6px;padding:1px 8px}
 .modesw{display:flex;background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px;padding:3px}
 .modesw button{border:0;background:none;color:#cfd9e6;font-weight:800;border-radius:999px;padding:5px 14px;font-size:14px}
 .modesw button.on{background:var(--orange);color:var(--navy)}
@@ -234,12 +251,13 @@ body.pr h2.step span{background:#7e22ce}
 
 <header class="top">
   <div class="brand">逗點 12 週年｜現場販售<small>12/20 ANNIVERSARY · CASHIER</small></div>
-  <div class="modesw" id="modeSw"><button type="button" data-m="sale" class="on">🛒 販售</button><button type="button" data-m="pr">🎁 公關</button></div>
+  <div class="modesw" id="modeSw"><button type="button" data-m="sale" class="on">🛒 販售</button><button type="button" data-m="pr">🎁 公關</button><button type="button" data-m="mb">🐷 存錢筒</button></div>
   <div class="sp"></div>
   <button class="chip" id="statChip" title="今日紀錄">🧾 本機今日 <b id="statN">0</b> 筆｜<b id="statSum">$0</b></button>
   <button class="chip warn" id="queueChip" hidden>⏳ <span id="queueN">0</span> 筆待上傳｜點我重傳</button>
 </header>
 
+<div class="prbar mbbar" id="mbBar" hidden>🐷 存錢筒：每款只有 1 隻，售價 $1,220 已含運費，結帳時要留寄送或自取資訊　<button type="button" class="mbexit">回到販售</button></div>
 <div class="prbar" id="prBar" hidden>🎁 公關模式：不收費、不開發票，只記錄贈送對象並扣庫存　<button type="button" id="prExit">回到販售</button></div>
 <main class="wrap">
   <section>
@@ -279,7 +297,49 @@ body.pr h2.step span{background:#7e22ce}
       <div class="field"><label for="memo">備註（選填）</label><input id="memo" autocomplete="off" placeholder="例如：班內生家長、已先預留…"></div>
     </div>
 
-    <h2 class="step"><span>4</span>收款</h2>
+    </div>
+    <div id="mbOnly" hidden>
+      <h2 class="step" id="mbStep"><span>3</span>訂購人資料</h2>
+      <div class="panel mbpanel">
+        <div class="two">
+          <div class="field"><label for="mbBuyer">訂購人姓名 *</label><input id="mbBuyer" autocomplete="off"></div>
+          <div class="field"><label for="mbPhone">聯絡電話 *</label><input id="mbPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="手機優先"></div>
+        </div>
+        <div class="field"><label for="mbEmail">電子郵件 *</label><input id="mbEmail" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example@email.com"><small>訂單確認信會寄到這裡，請跟顧客確認拼字。</small></div>
+        <div class="two">
+          <div class="field"><label for="mbCarrier">手機條碼載具（選填）</label><input id="mbCarrier" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="/ABC1234"></div>
+          <div class="field"><label for="mbTax">公司統編（選填）</label><input id="mbTax" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8 碼數字"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="mbChild">孩子姓名（班內生請填）</label><input id="mbChild" autocomplete="off"></div>
+          <div class="field"><label for="mbSchool">所屬分校</label><select id="mbSchool"></select></div>
+        </div>
+      </div>
+      <h2 class="step"><span>4</span>寄送／取貨</h2>
+      <div class="panel mbpanel">
+        <div class="tabs pay" id="shipTabs"><button type="button" data-k="宅配寄送" class="on">🚚 宅配寄送</button><button type="button" data-k="分校自取">🏫 分校自取</button></div>
+        <div id="shipHome">
+          <label class="check slim"><input type="checkbox" id="mbSame"> 收件人同訂購人</label>
+          <div class="two">
+            <div class="field"><label for="rName">收件人姓名 *</label><input id="rName" autocomplete="off"></div>
+            <div class="field"><label for="rPhone">收件人電話 *</label><input id="rPhone" type="tel" inputmode="tel" autocomplete="off"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="city">縣市 *</label><select id="city"></select></div>
+            <div class="field"><label for="dist">鄉鎮市區 *</label><select id="dist" disabled><option value="">請先選縣市</option></select></div>
+          </div>
+          <div class="field"><label for="addr">詳細地址 *</label><input id="addr" autocomplete="off" placeholder="路名、門牌、樓層"></div>
+        </div>
+        <div id="shipSelf" hidden>
+          <div class="field"><label for="pickSchoolMb">取貨分校 *</label><select id="pickSchoolMb"></select><small>到貨後會通知顧客取貨。</small></div>
+        </div>
+        <div class="field"><label for="mbMemo">備註（選填）</label><input id="mbMemo" autocomplete="off"></div>
+        <label class="check slim"><input type="checkbox" id="mbAgree"> 已向顧客說明，並取得同意依下方說明蒐集、使用其個人資料 *</label>
+        <details class="privacy"><summary>個人資料蒐集告知</summary><p>逗點國際教育事業股份有限公司依《個人資料保護法》蒐集您於本表單填寫之姓名、電話、電子郵件、收件地址及匯款資訊，僅用於處理本次存錢筒訂單、確認付款、商品寄送或通知取貨，以及開立電子發票。資料儲存於本公司雲端試算表，於本次活動結束後六個月內刪除，不提供給寄送所需之物流業者以外的第三人。您可向本公司申請查詢、更正或刪除您的個人資料；未提供必填資料將無法完成訂購與寄送。</p></details>
+      </div>
+    </div>
+    <div id="payBlock">
+    <h2 class="step"><span id="payNo">4</span>收款</h2>
     <div class="panel">
       <div class="tabs pay" id="payTabs"><button type="button" data-k="cash" class="on">💵 現金</button><button type="button" data-k="transfer">🏦 匯款</button></div>
       <div id="payCash">
@@ -332,6 +392,26 @@ const SOCK_PAIR=250;
 const GIFT_TIERS=[{min:1000,gifts:['folder11','lamp11']},{min:2000,gifts:['bottle10']}];
 // 後續領取的取貨地點
 const PLACES=['逗點集團總部','青埔翱翔校','青園展翅校','文化極光校','大園晨光校','內壢森耀校','竹北知行校','快樂騰雲校','大園參天校','園中方舟校','青埔旭日校','中壢心夢想校','青埔升大校'];
+// 逗點人存錢筒：作品清單（照片在 img/mb/）
+const MB_PRICE=1220;
+const MB_ITEMS = [
+  { id: '01', school: '青埔翱翔校', title: '拾星者', concept: '每個孩子心中都有一片星空，逗點人拾起勇氣、好奇與希望，陪伴孩子探索夢想，找到屬於自己的光。', photo: 'photos/01.jpg' },
+  { id: '02', school: '青園展翅校', title: 'Beyond the Comma 未完的逗點', concept: '十二年不是句點，而是由無數雙小手共同留下的逗點，延續著教育、成長與未來的無限可能。', photo: 'photos/02.jpg' },
+  { id: '03', school: '文化極光校', title: '不可思議 Wonder', concept: 'Live Life and then Love Life\n好好生活，用心感受\n平凡的每一天，因你而充滿驚奇\n這些一點一滴都是來豐富你的生命', photo: 'photos/03.jpg' },
+  { id: '03-2', school: '文化極光校', author: '妍霏', title: '向洋而生：深海的博學者', concept: '每一條小魚都代表一個獨特的個體，\n正朝著廣闊的未來前行。\n知識就如同那無盡的深海，寬廣且充滿驚喜。\n每位孩子都能像遨遊的小魚「學無止境」，\n擁有超越深海的求知慾。\n在廣袤的學海中，累積比深海還要厚實的學識，\n游出屬於自己的璀璨航跡。', photo: 'photos/03-2b.jpg' },
+  { id: '03-3', school: '文化極光校', author: '靖蓉', title: '生命的調色盤', concept: '作品由層層色塊構成，\n如同人生中的每一段經歷被反覆堆疊與調和。\n每一種色彩都象徵一次選擇、\n一份情緒與一個片刻，無分好壞。\n當我們願意正視並承擔所有發生，\n這些經驗便轉化為滋養自我的養分，最終調配出屬於自己、獨一無二的人生樣貌。', photo: 'photos/03-3.jpg' },
+  { id: '03-4', school: '文化極光校', author: '奕豪', title: '無垠', concept: '前方沒有清晰的終點，\n成長也沒有明確的刻度。\n\n未知既令人不安，\n也意味著無限的可能。', photo: 'photos/03-4.jpg' },
+  { id: '04', school: '大園晨光校', title: '熱血小宇宙', concept: '紅色象徵教育的熱情，藍色大眼睛代表探索的好奇心，繽紛星星象徵獨特天賦，自由的線條代表不設限的想像。教育不是塑造相同的模樣，而是讓每個孩子找到自己的色彩，勇敢做自己，盡情發光。', photo: 'photos/04c.jpg' },
+  { id: '05', school: '內壢森耀校', title: '閃耀的你', concept: '森耀是一座大森林\n所有寶貝都能成為最耀眼自己的北極星', photo: 'photos/05.jpg' },
+  { id: '06', school: '竹北知行校', title: '蟻起同心', concept: '一隻螞蟻的力量有限，一群螞蟻卻能創造無限可能。透過分工與合作，凝聚團隊力量，朝著共同的目標前進。', photo: 'photos/06.jpg' },
+  { id: '07', school: '快樂騰雲校', title: '狐兔騰雲・夢想無限', concept: '以尼克的智慧與茱蒂的勇氣，\n象徵騰雲孩子不被框架限制，\n累積每一份努力，乘著夢想的翅膀，\n飛向無限未來。', photo: 'photos/07.jpg' },
+  { id: '08', school: '大園參天校', title: '飽參一頓', concept: '存錢與學習就像植物生長，每天投幣累積知識與習慣的養分，就能讓正面的嫩芽小樹苗穩穩扎根，在背面長成參天大樹！', photo: 'photos/08.jpg' },
+  { id: '09', school: '園中方舟校', title: '乘風破浪', concept: '海浪象徵著在學習旅程中的起伏與挑戰，成長的道路並非總是一帆風順，我們期盼你們都能不畏風浪、勇敢探索，即使面對未知與挑戰，也能堅定地朝著自己的目標前進，航向屬於自己的未來。', photo: 'photos/09.jpg' },
+  { id: '10', school: '青埔旭日校', title: '繪夢日光', concept: '一人一筆，繪出無限可能\n一筆一色，匯聚成旭日的光芒\n每個孩子都是獨一無二的色彩\n我們共同描繪充滿希望的未來', photo: 'photos/10.jpg' },
+  { id: '11', school: '中壢心夢想校', title: '武限可能', concept: '夢想不是一蹴可幾，而是日積月累。\n每一枚硬幣，象徵每一份努力；\n每一次投入，都是對未來的期許。\n穿上武陵制服的逗點人，承載著對夢想的嚮往，也象徵教育的無限可能。願每個孩子都能累積自己的力量，突破想像，成就屬於自己的精彩未來。', photo: 'photos/11.jpg', pos: '50% 25%' },
+  { id: '12', school: '青埔升大校', title: '四季有序，成長有跡', concept: '每個季節，都有值得珍藏的風景。每段足跡，都在累積成長的力量。\n願陪伴每個孩子走過不同風景，慢慢成為更好的自己。', photo: 'photos/12b.jpg' },
+];
+const DISTRICTS = {"桃園市":"中壢區:320,平鎮區:324,龍潭區:325,楊梅區:326,新屋區:327,觀音區:328,桃園區:330,龜山區:333,八德區:334,大溪區:335,復興區:336,大園區:337,蘆竹區:338","新竹市":"東區:300,北區:300,香山區:300","新竹縣":"竹北市:302,湖口鄉:303,新豐鄉:304,新埔鎮:305,關西鎮:306,芎林鄉:307,寶山鄉:308,竹東鎮:310,五峰鄉:311,橫山鄉:312,尖石鄉:313,北埔鄉:314,峨眉鄉:315","臺北市":"中正區:100,大同區:103,中山區:104,松山區:105,大安區:106,萬華區:108,信義區:110,士林區:111,北投區:112,內湖區:114,南港區:115,文山區:116","新北市":"萬里區:207,金山區:208,板橋區:220,汐止區:221,深坑區:222,石碇區:223,瑞芳區:224,平溪區:226,雙溪區:227,貢寮區:228,新店區:231,坪林區:232,烏來區:233,永和區:234,中和區:235,土城區:236,三峽區:237,樹林區:238,鶯歌區:239,三重區:241,新莊區:242,泰山區:243,林口區:244,蘆洲區:247,五股區:248,八里區:249,淡水區:251,三芝區:252,石門區:253","基隆市":"仁愛區:200,信義區:201,中正區:202,中山區:203,安樂區:204,暖暖區:205,七堵區:206","宜蘭縣":"宜蘭市:260,頭城鎮:261,礁溪鄉:262,壯圍鄉:263,員山鄉:264,羅東鎮:265,三星鄉:266,大同鄉:267,五結鄉:268,冬山鄉:269,蘇澳鎮:270,南澳鄉:272","苗栗縣":"竹南鎮:350,頭份市:351,三灣鄉:352,南庄鄉:353,獅潭鄉:354,後龍鎮:356,通霄鎮:357,苑裡鎮:358,苗栗市:360,造橋鄉:361,頭屋鄉:362,公館鄉:363,大湖鄉:364,泰安鄉:365,銅鑼鄉:366,三義鄉:367,西湖鄉:368,卓蘭鎮:369","臺中市":"中區:400,東區:401,南區:402,西區:403,北區:404,北屯區:406,西屯區:407,南屯區:408,太平區:411,大里區:412,霧峰區:413,烏日區:414,豐原區:420,后里區:421,石岡區:422,東勢區:423,和平區:424,新社區:426,潭子區:427,大雅區:428,神岡區:429,大肚區:432,沙鹿區:433,龍井區:434,梧棲區:435,清水區:436,大甲區:437,外埔區:438,大安區:439","彰化縣":"彰化市:500,芬園鄉:502,花壇鄉:503,秀水鄉:504,鹿港鎮:505,福興鄉:506,線西鄉:507,和美鎮:508,伸港鄉:509,員林市:510,社頭鄉:511,永靖鄉:512,埔心鄉:513,溪湖鎮:514,大村鄉:515,埔鹽鄉:516,田中鎮:520,北斗鎮:521,田尾鄉:522,埤頭鄉:523,溪州鄉:524,竹塘鄉:525,二林鎮:526,大城鄉:527,芳苑鄉:528,二水鄉:530","南投縣":"南投市:540,中寮鄉:541,草屯鎮:542,國姓鄉:544,埔里鎮:545,仁愛鄉:546,名間鄉:551,集集鎮:552,水里鄉:553,魚池鄉:555,信義鄉:556,竹山鎮:557,鹿谷鄉:558","雲林縣":"斗南鎮:630,大埤鄉:631,虎尾鎮:632,土庫鎮:633,褒忠鄉:634,東勢鄉:635,臺西鄉:636,崙背鄉:637,麥寮鄉:638,斗六市:640,林內鄉:643,古坑鄉:646,莿桐鄉:647,西螺鎮:648,二崙鄉:649,北港鎮:651,水林鄉:652,口湖鄉:653,四湖鄉:654,元長鄉:655","嘉義市":"東區:600,西區:600","嘉義縣":"番路鄉:602,梅山鄉:603,竹崎鄉:604,阿里山鄉:605,中埔鄉:606,大埔鄉:607,水上鄉:608,鹿草鄉:611,太保市:612,朴子市:613,東石鄉:614,六腳鄉:615,新港鄉:616,民雄鄉:621,大林鎮:622,溪口鄉:623,義竹鄉:624,布袋鎮:625","臺南市":"中西區:700,東區:701,南區:702,北區:704,安平區:708,安南區:709,永康區:710,歸仁區:711,新化區:712,左鎮區:713,玉井區:714,楠西區:715,南化區:716,仁德區:717,關廟區:718,龍崎區:719,官田區:720,麻豆區:721,佳里區:722,西港區:723,七股區:724,將軍區:725,學甲區:726,北門區:727,新營區:730,後壁區:731,白河區:732,東山區:733,六甲區:734,下營區:735,柳營區:736,鹽水區:737,善化區:741,大內區:742,山上區:743,新市區:744,安定區:745","高雄市":"新興區:800,前金區:801,苓雅區:802,鹽埕區:803,鼓山區:804,旗津區:805,前鎮區:806,三民區:807,楠梓區:811,小港區:812,左營區:813,仁武區:814,大社區:815,岡山區:820,路竹區:821,阿蓮區:822,田寮區:823,燕巢區:824,橋頭區:825,梓官區:826,彌陀區:827,永安區:828,湖內區:829,鳳山區:830,大寮區:831,林園區:832,鳥松區:833,大樹區:840,旗山區:842,美濃區:843,六龜區:844,內門區:845,杉林區:846,甲仙區:847,桃源區:848,那瑪夏區:849,茂林區:851,茄萣區:852","屏東縣":"屏東市:900,三地門鄉:901,霧臺鄉:902,瑪家鄉:903,九如鄉:904,里港鄉:905,高樹鄉:906,鹽埔鄉:907,長治鄉:908,麟洛鄉:909,竹田鄉:911,內埔鄉:912,萬丹鄉:913,潮州鎮:920,泰武鄉:921,來義鄉:922,萬巒鄉:923,崁頂鄉:924,新埤鄉:925,南州鄉:926,林邊鄉:927,東港鎮:928,琉球鄉:929,佳冬鄉:931,新園鄉:932,枋寮鄉:940,枋山鄉:941,春日鄉:942,獅子鄉:943,車城鄉:944,牡丹鄉:945,恆春鎮:946,滿州鄉:947","花蓮縣":"花蓮市:970,新城鄉:971,秀林鄉:972,吉安鄉:973,壽豐鄉:974,鳳林鎮:975,光復鄉:976,豐濱鄉:977,瑞穗鄉:978,萬榮鄉:979,玉里鎮:981,卓溪鄉:982,富里鄉:983","臺東縣":"臺東市:950,綠島鄉:951,蘭嶼鄉:952,延平鄉:953,卑南鄉:954,鹿野鄉:955,關山鎮:956,海端鄉:957,池上鄉:958,東河鄉:959,成功鎮:961,長濱鄉:962,太麻里鄉:963,金峰鄉:964,大武鄉:965,達仁鄉:966","澎湖縣":"馬公市:880,西嶼鄉:881,望安鄉:882,七美鄉:883,白沙鄉:884,湖西鄉:885","金門縣":"金沙鎮:890,金湖鎮:891,金寧鄉:892,金城鎮:893,烈嶼鄉:894,烏坵鄉:896","連江縣":"南竿鄉:209,北竿鄉:210,莒光鄉:211,東引鄉:212"};
 // 初始庫存（正式庫存以試算表「庫存」分頁為準；沒列出的商品＝不控管數量）
 const STOCK_DEFAULT={
   'tee|130':0,'tee|140':0,'tee|XS':4,'tee|S':12,'tee|M':20,'tee|L':23,'tee|XL':28,'tee|2XL':10,'tee|3XL':0,
@@ -342,7 +422,8 @@ const STOCK_DEFAULT={
   'tee11|140':2,'tee11|S':5,'tee11|M':5,'tee11|L':5,
   'hoodie9|140':2,'hoodie9|S':5,'hoodie9|M':1,
   'bottle10':26,'lamp11':100,'folder11':200,'backpack':4,'cal':100,
-  'bagS':50,'bagL':50,'bagN':20
+  'bagS':50,'bagL':50,'bagN':20,
+  ...Object.fromEntries(MB_ITEMS.map(x=>['mb'+x.id,1]))
 };
 /* =================================================== */
 
@@ -369,6 +450,8 @@ const ITEMS=[
   {id:'folder11',group:'classic',price:20,name:'11週年資料夾',img:'img/folder11.jpg',opts:[]},
   {id:'bottle10',group:'classic',price:180,name:'10週年音樂祭水壺',img:'img/bottle10.jpg',opts:[]},
   {id:'backpack',group:'classic',price:1220,name:'逗點背包',img:'img/backpack.jpg',opts:[]},
+  // 逗點人存錢筒（🐷 分頁）：每款 1 隻，已含運費
+  ...MB_ITEMS.map(x=>({id:'mb'+x.id,group:'mb',price:MB_PRICE,name:x.title,no:x.id,who:x.school+(x.author?'・'+x.author:''),school:x.school,img:'img/mb/'+x.id+'.jpg',opts:[],noBack:true})),
   // 加購袋子（不顯示在商品區，在清單下方加購；用完就不能再加）
   {id:'bagS',group:'bag',price:3,name:'小袋子',opts:[],noBack:true},
   {id:'bagL',group:'bag',price:5,name:'大袋子',opts:[],noBack:true},
@@ -401,6 +484,7 @@ if(DEMO){
     if(d.action==='stock')return {ok:true,stock:Object.assign({},ds)};
     if(d.action==='summary'){const tr=db.filter(o=>o.payment==='匯款').reduce((a,o)=>a+o.total,0);return {ok:true,orders:db.length,cash:db.reduce((a,o)=>a+o.total,0)-tr,transfer:tr}}
     if(d.action==='sale'){if(db.find(o=>o.orderId===d.orderId))return {ok:true,dup:true,mailed:!!d.email};db.push(d);Object.entries(d.stockUse||{}).forEach(([k,n])=>{if(k in ds)ds[k]-=n});return {ok:true,mailed:!!d.email}}
+    if(d.action==='mb'){if(db.find(o=>o.orderId===d.orderId))return {ok:true,dup:true,mailed:true};const s=Object.keys(d.stockUse||{}).filter(k=>!(ds[k]>0));if(s.length)return {ok:false,sold:true,error:'已售完：'+s.join('、')};db.push(d);Object.keys(d.stockUse).forEach(k=>ds[k]-=1);return {ok:true,mailed:true}}
     if(d.action==='pr'){Object.entries(d.stockUse||{}).forEach(([k,n])=>{if(k in ds)ds[k]-=n});return {ok:true}}
     return {ok:false,error:'unknown'};
   });
@@ -417,6 +501,11 @@ function itemStockText(it){
   const k=skey(it.id);if(!tracked(k))return '';const n=left(k);return n?`現貨 ${n}`:(it.noBack?'已售完':'現貨售完');
 }
 function renderGrid(){
+  if(mode==='mb'){
+    $('grid').innerHTML=`<h3 class="grp">逗點人存錢筒｜每款限量 1 隻・${money(MB_PRICE)}（已含運費）</h3><div class="grid">${ITEMS.filter(it=>it.group==='mb').map(it=>{const sold=!left(it.id);const inc=cart.some(r=>r.id===it.id);return `<button class="prod mbc${sold?' out':''}${inc?' incart':''}" data-id="${it.id}">${pic(it)}<div class="pi"><div class="pn">No.${esc(it.no)} ${esc(it.name)}</div><div class="who">${esc(it.who)}</div><div class="pp">${money(it.price)}</div>${sold?'<span class="sold">已售完</span>':inc?'<span class="inc">✓ 已加入</span>':''}</div></button>`}).join('')}</div>`;
+    $('grid').querySelectorAll('.prod').forEach(b=>b.onclick=()=>openOpt(b.dataset.id));
+    return;
+  }
   $('grid').innerHTML=GROUPS.map(([g,title])=>`<h3 class="grp">${title}</h3><div class="grid">${ITEMS.filter(it=>it.group===g).map(it=>{const st=itemStockText(it);return `<button class="prod${it.id==='combo'?' combo':''}${st.includes('完')?' out':''}" data-id="${it.id}">${pic(it)}<div class="pi">${it.id==='combo'?'<span class="tag">組合優惠</span>':''}${it.id==='cal'?'<span class="tag red">現場限定</span>':''}<div class="pn">${esc(it.name)}</div>${it.sub?`<div class="psub">${esc(it.sub)}</div>`:''}<div class="pp">${it.price==null?'<span class="tbd">售價待確認</span>':money(it.price)}</div>${it.id.startsWith('sock')?`<div class="deal">任選兩雙 ${money(SOCK_PAIR)}</div>`:''}${st?`<div class="stk${st.includes('完')?' none':''}">${st}</div>`:''}</div></button>`}).join('')}</div>`).join('');
   $('grid').querySelectorAll('.prod').forEach(b=>b.onclick=()=>openOpt(b.dataset.id));
 }
@@ -436,6 +525,13 @@ function optHint(it){
 function openOpt(id){
   const it=ITEM(id);
   if(it.price==null){toast('這項商品還沒有設定售價');return}
+  if(it.group==='mb'){
+    const i=cart.findIndex(r=>r.id===id);
+    if(i>=0){cart.splice(i,1);toast('已移除 '+it.name)}
+    else if(!left(id)){toast('No.'+it.no+' 已售完');return}
+    else{cart.push({key:id,id,s:'',h:'',k1:'',k2:'',qty:1});toast('✓ 已加入 No.'+it.no+' '+it.name)}
+    renderCart();renderGrid();return;
+  }
   pick={id,qty:1};
   $('optSheet').innerHTML=`<div class="sh-head">${pic(it,'mini')}<div><h3>${esc(it.name)}</h3><div class="pp">${money(it.price)}</div></div><button class="x" id="optX" aria-label="關閉">✕</button></div>
   ${it.opts.map(([k,label,vals])=>`<div class="opt" data-k="${k}"><b>${label}<em hidden>請選擇</em></b><div class="chips">${vals.map(v=>{const sk=skey(optItem(it.id,k),v);const t=tracked(sk);const n=t?left(sk):null;return `<button type="button" data-v="${v}" class="${t&&!n?'zero':''}">${v}${SIZE_SUB[v]?`<small>${SIZE_SUB[v]}</small>`:''}${t?`<small class="${n?'':'z'}">${n?'剩 '+n:'可預留'}</small>`:''}</button>`}).join('')}</div></div>`).join('')}
@@ -463,6 +559,7 @@ $('optModal').onclick=e=>{if(e.target===$('optModal'))closeOpt()};
 let cart=[];
 let mode='sale';   // sale＝販售；pr＝公關贈送
 function desc(r){
+  if(ITEM(r.id).group==='mb')return ITEM(r.id).who;
   if(r.id==='combo')return `短T ${sz(r.s)}／帽T ${sz(r.h)}／無限款襪 ${r.k1}／逗點人款襪 ${r.k2}`;
   const it=ITEM(r.id);if(it.opts.length&&it.opts[0][1].includes('尺寸'))return '尺寸 '+sz(r.s);
   return r.s||'';
@@ -488,7 +585,7 @@ const goods=()=>cart.filter(r=>!isBag(r)).reduce((a,r)=>a+ITEM(r.id).price*r.qty
 const bags=()=>cart.filter(isBag).reduce((a,r)=>a+ITEM(r.id).price*r.qty,0);
 const sum=()=>goods()+bags();
 const count=()=>cart.filter(r=>!isBag(r)).reduce((a,r)=>a+r.qty,0);
-const giftIds=()=>mode==='pr'?[]:GIFT_TIERS.filter(t=>goods()>=t.min).flatMap(t=>t.gifts);
+const giftIds=()=>mode!=='sale'?[]:GIFT_TIERS.filter(t=>goods()>=t.min).flatMap(t=>t.gifts);
 const giftNeed=k=>giftIds().filter(g=>g===k).length;
 const nextTier=()=>GIFT_TIERS.find(t=>goods()<t.min);
 // 依庫存拆分：購買的先用現貨，贈品再用剩下的現貨
@@ -505,7 +602,7 @@ function split(){
 }
 const anyBack=()=>{const s=split();return [...s.rows.values()].some(x=>x.back>0)||s.gifts.some(g=>g.back>0)};
 const backTxt=(r,x)=>x.miss&&x.miss.length?x.miss.map(m=>`${m.label} × ${m.n}`).join('、'):'';
-function row(r,i,sp){const it=ITEM(r.id);const d=desc(r);const x=sp.rows.get(r);return `<div class="crow${isBag(r)?' bagrow':''}"><div class="cn"><b>${esc(it.name)}</b>${d?`<small>${esc(d)}</small>`:''}<small>${money(it.price)} × ${r.qty}</small>${x.back?`<span class="bo">${r.id==='combo'?'後續領取：'+esc(backTxt(r,x)):(x.have?`現貨 ${x.have}・`:'')+'後續領取 '+x.back}</span>`:''}</div><div class="qty"><button data-i="${i}" data-d="-1">−</button><span>${r.qty}</span><button data-i="${i}" data-d="1">＋</button></div><div class="ca">${money(it.price*r.qty)}</div></div>`}
+function row(r,i,sp){const it=ITEM(r.id);if(it.group==='mb')return `<div class="crow"><div class="cn"><b>No.${esc(it.no)} ${esc(it.name)}</b><small>${esc(it.who)}・已含運費</small></div><button class="clear" style="margin:0" data-rm="${i}">移除</button><div class="ca">${money(it.price)}</div></div>`;const d=desc(r);const x=sp.rows.get(r);return `<div class="crow${isBag(r)?' bagrow':''}"><div class="cn"><b>${esc(it.name)}</b>${d?`<small>${esc(d)}</small>`:''}<small>${money(it.price)} × ${r.qty}</small>${x.back?`<span class="bo">${r.id==='combo'?'後續領取：'+esc(backTxt(r,x)):(x.have?`現貨 ${x.have}・`:'')+'後續領取 '+x.back}</span>`:''}</div><div class="qty"><button data-i="${i}" data-d="-1">−</button><span>${r.qty}</span><button data-i="${i}" data-d="1">＋</button></div><div class="ca">${money(it.price*r.qty)}</div></div>`}
 function renderCart(){
   const sp=split();
   let h=cart.map((r,i)=>isBag(r)?'':row(r,i,sp)).join('')||'<div class="empty">👈 點左邊的商品加入清單</div>';
@@ -516,6 +613,7 @@ function renderCart(){
   if(cart.some(r=>!isBag(r))&&nt)h+=`<div class="crow disc hint"><div class="cn"><small>🎁 再買 ${money(nt.min-goods())}，滿 ${money(nt.min)} 送${nt.gifts.map(g=>ITEM(g).name).join('＋')}</small></div></div>`;
   h+=cart.map((r,i)=>isBag(r)?row(r,i,sp):'').join('');
   $('cart').innerHTML=h;
+  $('cart').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.rm,1);renderCart();if(mode==='mb')renderGrid()});
   $('cart').querySelectorAll('.qty button').forEach(b=>b.onclick=()=>{const r=cart[+b.dataset.i];const d=+b.dataset.d;
     if(d>0&&ITEM(r.id).noBack){const k=rkey(r);if(tracked(k)&&cart.filter(x=>rkey(x)===k).reduce((a,x)=>a+x.qty,0)+giftNeed(k)>=left(k)){toast(ITEM(r.id).name+' 沒有更多庫存了');return}}
     r.qty+=d;if(r.qty<1)cart.splice(+b.dataset.i,1);else if(r.qty>99)r.qty=99;renderCart()});
@@ -530,25 +628,29 @@ function renderCart(){
 }
 $('bags').innerHTML=ITEMS.filter(it=>it.group==='bag').map(it=>`<button type="button" data-id="${it.id}">＋ ${esc(it.name)} <b>${money(it.price)}</b> <i></i></button>`).join('');
 $('bags').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(addToCart({id:b.dataset.id,qty:1}))toast('✓ 已加購 '+ITEM(b.dataset.id).name)});
-$('clearCart').onclick=()=>{cart=[];renderCart()};
-$('barGo').onclick=()=>$(mode==='pr'?'prStep':'infoStep').scrollIntoView({behavior:'smooth',block:'start'});
+$('clearCart').onclick=()=>{cart=[];renderCart();if(mode==='mb')renderGrid()};
+$('barGo').onclick=()=>$(mode==='pr'?'prStep':mode==='mb'?'mbStep':'infoStep').scrollIntoView({behavior:'smooth',block:'start'});
 
 /* ---------- 販售／公關 切換 ---------- */
+const allowed=it=>mode==='mb'?it.group==='mb':mode==='pr'?(it.group!=='mb'&&it.group!=='bag'):it.group!=='mb';
 function setMode(m){
   if(m===mode)return;
-  mode=m;document.body.classList.toggle('pr',m==='pr');
+  mode=m;document.body.classList.toggle('pr',m==='pr');document.body.classList.toggle('mb',m==='mb');
   document.querySelectorAll('#modeSw button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  $('prBar').hidden=m!=='pr';$('saleOnly').hidden=m==='pr';$('prOnly').hidden=m!=='pr';
-  $('t1').textContent=m==='pr'?'點選要送出的商品':'點選顧客購買的商品';
-  $('t2').textContent=m==='pr'?'公關贈送清單':'購買清單';
+  $('prBar').hidden=m!=='pr';$('mbBar').hidden=m!=='mb';
+  $('saleOnly').hidden=m!=='sale';$('mbOnly').hidden=m!=='mb';$('payBlock').hidden=m==='pr';$('prOnly').hidden=m!=='pr';
+  $('payNo').textContent=m==='mb'?'5':'4';
+  $('t1').textContent=m==='pr'?'點選要送出的商品':m==='mb'?'點選顧客選的存錢筒':'點選顧客購買的商品';
+  $('t2').textContent=m==='pr'?'公關贈送清單':m==='mb'?'存錢筒清單':'購買清單';
   $('totalLbl').textContent=m==='pr'?'公關價值（不收費）':'應收金額';
-  $('barGo').textContent=m==='pr'?'填寫公關資料 ↓':'填資料・結帳 ↓';
-  if(m==='pr')cart=cart.filter(r=>!isBag(r));
+  $('barGo').textContent=m==='pr'?'填寫公關資料 ↓':m==='mb'?'填寄送資料・結帳 ↓':'填資料・結帳 ↓';
+  cart=cart.filter(r=>allowed(ITEM(r.id)));
   $('err').textContent='';$('prErr').textContent='';
-  renderCart();
+  renderGrid();renderCart();window.scrollTo({top:0});
 }
 document.querySelectorAll('#modeSw button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $('prExit').onclick=()=>setMode('sale');
+document.querySelector('.mbexit').onclick=()=>setMode('sale');
 $('prBy').value=store.get('live1220_prBy','');
 $('prBy').addEventListener('change',()=>store.set('live1220_prBy',$('prBy').value.trim()));
 $('pickPlace').innerHTML='<option value="">請選擇取貨地點</option>'+PLACES.map(p=>`<option>${p}</option>`).join('');
@@ -608,6 +710,7 @@ function counts(){
     else if(r.id==='sock1')add('無限款襪-'+kd(r.s),r.qty);
     else if(r.id==='sock2')add('逗點人款襪-'+kd(r.s),r.qty);
     else if(r.id==='combo'){add('組合數',r.qty);add('短T-'+SK(r.s),r.qty);add('帽T-'+SK(r.h),r.qty);add('無限款襪-'+kd(r.k1),r.qty);add('逗點人款襪-'+kd(r.k2),r.qty)}
+    else if(ITEM(r.id).group==='mb')add('No.'+ITEM(r.id).no+' '+ITEM(r.id).who,r.qty);
     else if(COUNT_NAME[r.id])add(COUNT_NAME[r.id],r.qty);
   });
   giftIds().forEach(g=>add(GIFT_KEY[g],1));
@@ -615,7 +718,8 @@ function counts(){
 }
 function orderId(){const d=new Date(),p=n=>String(n).padStart(2,'0');return 'L12-'+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'-'+Math.random().toString(36).slice(2,5).toUpperCase()}
 function fail(msg,el){$('err').textContent=msg;if(el){el.classList.add('need');el.focus();el.addEventListener('input',()=>el.classList.remove('need'),{once:true});el.addEventListener('change',()=>el.classList.remove('need'),{once:true})}}
-$('submit').onclick=()=>{
+$('submit').onclick=()=>mode==='mb'?mbSubmit():saleSubmit();
+function saleSubmit(){
   $('err').textContent='';
   if(!cart.some(r=>!isBag(r))){fail('請先點選顧客購買的商品');$('grid').scrollIntoView({behavior:'smooth'});return}
   const v=id=>$(id).value.trim();
@@ -672,18 +776,27 @@ function payDl(o){return o.payment==='匯款'?`<dl><dt>應收</dt><dd style="fon
 function invText(o){return o.invoiceType==='捐贈'?'捐贈':o.invoiceType+'：'+o.invoiceValue}
 function pickBox(o){return o.pickup?`<div class="pickbox"><b>🕒 後續領取｜${esc(o.pickup.place)}</b><small>取貨人：${esc(o.pickup.name)}　${esc(o.pickup.phone)}</small><ul>${o.backItems.split('\n').map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
 function confirmView(o){
+  if(o.action==='mb')return openCf(`<h3>🐷 請和顧客確認</h3><p style="color:#66768a;margin:0">確認無誤後按「確認送出」，系統會寄出確認信。</p>
+  <div class="mail"><small>📧 確認信寄到</small><b>${esc(o.email)}</b></div>
+  <dl><dt>訂購人</dt><dd>${esc(o.buyer)}　${esc(o.phone)}</dd>${o.child||o.school?`<dt>孩子／分校</dt><dd>${esc(o.child)} ${esc(o.school)}</dd>`:''}${o.carrier?`<dt>載具</dt><dd>${esc(o.carrier)}</dd>`:''}${o.taxId?`<dt>統編</dt><dd>${esc(o.taxId)}</dd>`:''}<dt>寄送</dt><dd>${shipText({...o,rName:esc(o.rName),addr:esc(o.addr)})}</dd></dl>
+  <ul>${o.lines.map(l=>`<li><span>${esc(l.text)}</span><b>${money(l.amt)}</b></li>`).join('')}</ul>
+  ${payDl(o)}
+  <div class="row2"><button class="btn ghost" id="cfBack">返回修改</button><button class="btn" id="cfGo">確認送出</button></div><p class="err" id="cfErr"></p>`),bindConfirm(o);
   openCf(`<h3>請和顧客確認</h3><p style="color:#66768a;margin:0">確認無誤後按「確認送出」${o.email?'，系統會寄出訂單完成通知信':''}。</p>
   <div class="mail"><small>🧾 電子發票</small><b>${esc(invText(o))}</b>${o.taxId?`<small style="margin-top:4px">公司統編 ${esc(o.taxId)}</small>`:''}</div>
   ${pickBox(o)}
   <ul>${o.lines.map(l=>`<li><span>${esc(l.text)}</span><b>${l.amt===0?'贈送':money(l.amt)}</b></li>`).join('')}</ul>
   ${payDl(o)}
   <div class="row2"><button class="btn ghost" id="cfBack">返回修改</button><button class="btn" id="cfGo">確認送出</button></div><p class="err" id="cfErr"></p>`);
+  bindConfirm(o);
+}
+function bindConfirm(o){
   $('cfBack').onclick=closeCf;
   $('cfGo').onclick=async()=>{
     const b=$('cfGo');b.disabled=true;b.textContent='送出中…';$('cfBack').disabled=true;
     let res;
     try{res=await api(o)}catch(e){res=null}
-    if(res&&!res.ok){b.disabled=false;b.textContent='確認送出';$('cfBack').disabled=false;$('cfErr').textContent='送出失敗：'+res.error;return}
+    if(res&&!res.ok){b.disabled=false;b.textContent='確認送出';$('cfBack').disabled=false;$('cfErr').textContent='送出失敗：'+res.error;if(res.sold){refreshStock().then(()=>{renderGrid()})}return}
     const queued=!res;
     if(queued)enqueue(o);
     // 先在本機扣庫存，連線時再以試算表為準
@@ -694,6 +807,15 @@ function confirmView(o){
   };
 }
 function doneView(o,queued,mailFail){
+  if(o.action==='mb'){
+    openCf(`<div class="done"><div class="ok${queued?' wait':''}" style="${queued?'':'background:#0f766e'}">${queued?'⏳':'🐷'}</div><h3>${queued?'訂單已暫存在這台裝置':'存錢筒訂單完成！'}</h3><div class="oid">${esc(o.orderId)}</div>
+    ${o.payment==='匯款'?`<div class="chg"><small>匯款 ${money(o.total)}｜末五碼</small><b>${esc(o.last5)}</b></div>`:`<div class="chg"><small>找零</small><b>${money(o.change)}</b></div>`}
+    <div class="pickbox" style="border-color:#5eead4;background:#f0fdfa"><b style="color:#0f766e">${o.lines.map(l=>esc(l.text)).join('<br>')}</b><small style="color:#115e59;margin-top:4px">${shipText({...o,rName:esc(o.rName),addr:esc(o.addr)})}</small></div>
+    <p class="big" style="font-size:15px">${queued?'網路恢復後會自動上傳並寄出確認信。<br><span style="color:#d9480f;font-size:14px">請不要清除瀏覽器資料，也不要重複結帳。</span>':mailFail?'已記錄，但確認信寄送失敗。':`已寄出確認信至 <b>${esc(o.email)}</b>`}</p>
+    <button class="btn dark" id="nextBtn" style="margin-top:12px">下一位顧客 →</button></div>`,true);
+    $('nextBtn').onclick=()=>{resetForm();closeCf();renderGrid();window.scrollTo({top:0,behavior:'smooth'})};
+    return;
+  }
   const gh=o.lines.filter(l=>l.amt===0&&!l.text.includes('後續領取')).map(l=>l.text.replace('【滿額贈】','').replace(' × 1',''));
   openCf(`<div class="done"><div class="ok${queued?' wait':''}">${queued?'⏳':'✓'}</div><h3>${queued?'訂單已暫存在這台裝置':'訂單完成！'}</h3><div class="oid">${esc(o.orderId)}</div>
   ${o.payment==='匯款'?`<div class="chg"><small>匯款 ${money(o.total)}｜末五碼</small><b>${esc(o.last5)}</b></div>`:`<div class="chg"><small>找零</small><b>${money(o.change)}</b></div>`}
@@ -703,7 +825,53 @@ function doneView(o,queued,mailFail){
   <button class="btn dark" id="nextBtn" style="margin-top:12px">下一位顧客 →</button></div>`,true);
   $('nextBtn').onclick=()=>{resetForm();closeCf();renderGrid();window.scrollTo({top:0,behavior:'smooth'})};
 }
-function resetForm(){cart=[];['phone','email','carrier','taxId','memo','cash','last5','pickName','pickPhone','pickPlace'].forEach(id=>$(id).value='');setInv('carrier');setPay('cash');$('err').textContent='';renderCart()}
+function resetForm(){['mbBuyer','mbPhone','mbEmail','mbCarrier','mbTax','mbChild','rName','rPhone','addr','mbMemo','city','mbSchool','pickSchoolMb'].forEach(id=>$(id).value='');$('dist').innerHTML='<option value="">請先選縣市</option>';$('dist').disabled=true;$('mbSame').checked=false;$('mbAgree').checked=false;cart=[];['phone','email','carrier','taxId','memo','cash','last5','pickName','pickPhone','pickPlace'].forEach(id=>$(id).value='');setInv('carrier');setPay('cash');$('err').textContent='';renderCart()}
+
+/* ---------- 🐷 存錢筒結帳 ---------- */
+const MB_SCHOOLS=PLACES.filter(p=>p!=='逗點集團總部');
+$('mbSchool').innerHTML='<option value="">（選填）</option>'+MB_SCHOOLS.map(p=>`<option>${p}</option>`).join('')+'<option>非班內生</option><option>逗點校友</option>';
+$('pickSchoolMb').innerHTML='<option value="">請選擇取貨分校</option>'+PLACES.map(p=>`<option>${p}</option>`).join('');
+$('city').innerHTML='<option value="">請選擇縣市</option>'+Object.keys(DISTRICTS).map(c=>`<option>${c}</option>`).join('');
+const distList=c=>(DISTRICTS[c]||'').split(',').filter(Boolean).map(x=>x.split(':'));
+$('city').onchange=()=>{const L=distList($('city').value);$('dist').innerHTML='<option value="">'+(L.length?'請選擇鄉鎮市區':'請先選縣市')+'</option>'+L.map(([d,z])=>`<option value="${d}" data-zip="${z}">${d}</option>`).join('');$('dist').disabled=!L.length};
+let ship='宅配寄送';
+document.querySelectorAll('#shipTabs button').forEach(b=>b.onclick=()=>{ship=b.dataset.k;document.querySelectorAll('#shipTabs button').forEach(x=>x.classList.toggle('on',x===b));$('shipHome').hidden=ship!=='宅配寄送';$('shipSelf').hidden=ship!=='分校自取';$('err').textContent=''});
+$('mbSame').onchange=()=>{if($('mbSame').checked){$('rName').value=$('mbBuyer').value;$('rPhone').value=$('mbPhone').value}};
+['mbBuyer','mbPhone'].forEach(id=>$(id).addEventListener('input',()=>{if($('mbSame').checked){$('rName').value=$('mbBuyer').value;$('rPhone').value=$('mbPhone').value}}));
+$('mbTax').addEventListener('input',()=>{$('mbTax').value=$('mbTax').value.replace(/\D/g,'')});
+function mbId(){const d=new Date(),p=n=>String(n).padStart(2,'0');return 'MB-'+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'-'+Math.random().toString(36).slice(2,5).toUpperCase()}
+function mbSubmit(){
+  $('err').textContent='';
+  const v=id=>$(id).value.trim();
+  if(!cart.length){fail('請先點選顧客選的存錢筒');$('grid').scrollIntoView({behavior:'smooth'});return}
+  const sold=cart.filter(r=>!left(r.id));if(sold.length)return fail('No.'+sold.map(r=>ITEM(r.id).no).join('、')+' 已售完，請從清單移除');
+  if(!v('mbBuyer'))return fail('請填寫訂購人姓名',$('mbBuyer'));
+  const ph=v('mbPhone').replace(/[\s-]/g,'');if(!/^0\d{8,9}$/.test(ph))return fail('聯絡電話格式不正確',$('mbPhone'));
+  const em=v('mbEmail');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return fail('電子郵件格式不正確，確認信會寄到這裡',$('mbEmail'));
+  const cv=v('mbCarrier').toUpperCase();$('mbCarrier').value=cv;if(cv&&!/^\/[0-9A-Z.+\-]{7}$/.test(cv))return fail('手機條碼載具格式不正確（「/」開頭共 8 碼），沒有可以留空',$('mbCarrier'));
+  const tx=v('mbTax');if(tx&&!/^\d{8}$/.test(tx))return fail('公司統編需為 8 碼數字，不需要可留空',$('mbTax'));
+  let sh={pickup:ship};
+  if(ship==='宅配寄送'){
+    if(!v('rName'))return fail('請填寫收件人姓名',$('rName'));
+    const rp=v('rPhone').replace(/[\s-]/g,'');if(!/^0\d{8,9}$/.test(rp))return fail('收件人電話格式不正確',$('rPhone'));
+    if(!v('city'))return fail('請選擇縣市',$('city'));if(!v('dist'))return fail('請選擇鄉鎮市區',$('dist'));
+    if(!v('addr'))return fail('請填寫詳細地址',$('addr'));
+    sh={pickup:ship,rName:v('rName'),rPhone:rp,city:v('city'),dist:v('dist'),zip:$('dist').selectedOptions[0].dataset.zip||'',addr:v('addr')};
+  }else{
+    if(!v('pickSchoolMb'))return fail('請選擇取貨分校',$('pickSchoolMb'));
+    sh={pickup:ship,pickSchool:v('pickSchoolMb')};
+  }
+  if(!$('mbAgree').checked)return fail('請向顧客說明個資蒐集，並勾選「已取得同意」');
+  const t=sum();let c=null,last5='';
+  if(pay==='cash'){c=cashVal();if(c===null)return fail('請輸入實收金額',$('cash'));if(c<t)return fail('實收金額不足，還差 '+money(t-c),$('cash'));if(!$('paid').checked)return fail('請確認已收到現金，並勾選「已收到現金並完成找零」')}
+  else{last5=v('last5');if(!/^\d{5}$/.test(last5))return fail('請填入顧客匯款帳號的末五碼（5 位數字）',$('last5'));if(!$('paid').checked)return fail('請確認看過顧客的轉帳成功畫面，並勾選確認')}
+  const lines=cart.map(r=>{const it=ITEM(r.id);return {text:`No.${it.no} ${it.name}（${it.who}）`,amt:it.price}});
+  const o={action:'mb',orderId:mbId(),buyer:v('mbBuyer'),phone:ph,email:em,carrier:cv,taxId:tx,child:v('mbChild'),school:v('mbSchool'),...sh,memo:v('mbMemo'),
+    items:lines.map(l=>l.text).join('\n'),lines,ids:cart.map(r=>ITEM(r.id).no),qty:cart.length,total:t,payment:pay==='cash'?'現金':'匯款',last5,cash:pay==='cash'?c:'',change:pay==='cash'?c-t:0,
+    counts:counts(),stockUse:Object.fromEntries(cart.map(r=>[r.id,1])),clientTime:new Date().toISOString()};
+  confirmView(o);
+}
+function shipText(o){return o.pickup==='宅配寄送'?`🚚 宅配：${o.rName}　${o.rPhone}<br>${o.zip} ${o.city}${o.dist}${o.addr}`:`🏫 分校自取：${o.pickSchool}`}
 
 /* ---------- 公關贈送 ---------- */
 function prId(){const d=new Date(),p=n=>String(n).padStart(2,'0');return 'PR-'+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'-'+Math.random().toString(36).slice(2,5).toUpperCase()}
@@ -750,7 +918,7 @@ let flushing=false;
 async function flush(manual){
   if(flushing)return;const q=store.get(QK,[]);if(!q.length)return;flushing=true;let okN=0;
   for(const o of q){
-    try{const j=await api(o);if(j&&j.ok){okN++;const rest=store.get(QK,[]).filter(x=>x.orderId!==o.orderId);store.set(QK,rest);markLog(o.orderId)}else break}catch(e){break}
+    try{const j=await api(o);if(j&&!j.ok&&j.sold){const rest=store.get(QK,[]).filter(x=>x.orderId!==o.orderId);store.set(QK,rest);const l=store.get(LK,[]);l.forEach(x=>{if(x.orderId===o.orderId){x.queued=false;x.total=0;x.name+='（已售完，未成立）'}});store.set(LK,l);paintStat();toast('⚠️ '+o.orderId+' 的存錢筒已被賣出，這筆未成立，請退款給顧客');continue}if(j&&j.ok){okN++;const rest=store.get(QK,[]).filter(x=>x.orderId!==o.orderId);store.set(QK,rest);markLog(o.orderId)}else break}catch(e){break}
   }
   flushing=false;paintQueue();
   if(okN)toast(`✓ 已補傳 ${okN} 筆訂單`);else if(manual)toast('還是連不上，稍後會再自動重試');
@@ -761,7 +929,7 @@ setInterval(()=>flush(),20000);
 
 /* ---------- 本機今日紀錄 ---------- */
 const today=()=>new Date().toLocaleDateString('zh-TW');
-function logSale(o,queued){const l=store.get(LK,[]);l.unshift(o.action==='pr'?{orderId:o.orderId,name:'🎁 '+o.recipient,total:0,value:o.value,pay:'公關',last5:'',day:today(),time:new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}),items:o.lines.map(x=>x.text).join('、'),queued}:{orderId:o.orderId,name:invText(o),total:o.total,pay:o.payment==='匯款'?'匯款':'現金',last5:o.last5||'',day:today(),time:new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}),items:o.lines.map(x=>x.text).join('、'),queued});store.set(LK,l.slice(0,500));paintStat()}
+function logSale(o,queued){const l=store.get(LK,[]);l.unshift(o.action==='pr'?{orderId:o.orderId,name:'🎁 '+o.recipient,total:0,value:o.value,pay:'公關',last5:'',day:today(),time:new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}),items:o.lines.map(x=>x.text).join('、'),queued}:{orderId:o.orderId,name:o.action==='mb'?'🐷 '+o.buyer:invText(o),total:o.total,pay:o.payment==='匯款'?'匯款':'現金',last5:o.last5||'',day:today(),time:new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}),items:o.lines.map(x=>x.text).join('、'),queued});store.set(LK,l.slice(0,500));paintStat()}
 function markLog(id){const l=store.get(LK,[]);l.forEach(x=>{if(x.orderId===id)x.queued=false});store.set(LK,l);paintStat()}
 function todayLog(){return store.get(LK,[]).filter(x=>x.day===today())}
 function paintStat(){const l=todayLog().filter(x=>x.pay!=='公關');$('statN').textContent=l.length;$('statSum').textContent=money(l.reduce((a,x)=>a+x.total,0))}
