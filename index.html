@@ -65,6 +65,7 @@ h2.step span{display:inline-grid;place-items:center;width:26px;height:26px;borde
 .donate[hidden],.field[hidden]{display:none}
 .giftnote{background:#ebf7ee;color:var(--ok);font-weight:800;border-radius:10px;padding:8px 12px;margin:8px 0}
 .prod .stk{display:inline-block;margin-top:3px;margin-left:4px;font-size:12px;font-weight:800;color:#2b7a3d;background:#ebf7ee;border-radius:6px;padding:1px 7px}
+.prod .stk.hq{color:#fff;background:#d97706}
 .prod .stk.none{color:#8a5a12;background:#fff1d6}
 .prod.out img,.prod.out .ph{opacity:.55}
 .tbd{font-size:14px;color:#7d8a9b}
@@ -438,10 +439,12 @@ const STOCK_DEFAULT={
   'hoodie10|130':3,'hoodie10|140':3,'hoodie10|S':5,'hoodie10|M':5,
   'tee11|140':2,'tee11|S':5,'tee11|M':5,'tee11|L':5,
   'hoodie9|140':2,'hoodie9|S':5,'hoodie9|M':1,
-  'bottle10':26,'lamp11':100,'folder11':200,'backpack':4,'cal':100,
+  'bottle10':26,'lamp11':100,'folder11':200,'backpack':4,'cal':90,'box':30,'oil':16,
   'bagS':50,'bagL':50,'bagN':20,
   ...Object.fromEntries(MB_ITEMS.map(x=>['mb'+x.id,1]))
 };
+// 現場只帶一部分、其餘放總部的商品：現場數量（總數量看上面的庫存）
+const SITE_STOCK={cal:50,box:15};
 /* =================================================== */
 
 const DEMO=!SHEET_URL||/[?&]demo/.test(location.search);
@@ -456,8 +459,8 @@ const ITEMS=[
   {id:'hoodie',group:'main',price:980,name:'12週年紀念帽 T（丈青）',img:'img/hoodie-v2.jpg',opts:[['s','尺寸',SIZES]]},
   {id:'sock1',group:'main',price:150,name:'襪子（無限款）',img:'img/sock-infinity-v2.jpg',opts:[['s','款式',SOCKS]]},
   {id:'sock2',group:'main',price:150,name:'襪子（逗點人款）',img:'img/sock-comma-v2.jpg',opts:[['s','款式',SOCKS]]},
-  {id:'box',group:'main',price:1220,name:'逗點人存錢筒（附顏料）',img:'img/moneybox-v2.jpg',opts:[]},
-  {id:'oil',group:'main',price:980,name:'逗點檜木精油',img:'img/hinoki-oil.jpg',opts:[]},
+  {id:'box',group:'main',price:1220,name:'逗點人存錢筒（附顏料）',img:'img/moneybox-v2.jpg',opts:[],noBack:true},
+  {id:'oil',group:'main',price:980,name:'逗點檜木精油',img:'img/hinoki-oil.jpg',opts:[],noBack:true},
   {id:'cal',group:'limited',price:660,name:'2027 日曆',sub:'限量 100 組',img:'img/calendar.jpg',opts:[],noBack:true},
   {id:'tee11',group:'classic',price:300,name:'11週年紀念短 T',img:'img/tee11.jpg',opts:[['s','尺寸',['140','S','M','L']]]},
   {id:'hoodie11',group:'classic',price:650,name:'11週年紀念帽 T',img:'img/hoodie11.jpg',opts:[['s','尺寸',['140','XS','S','M']]]},
@@ -485,12 +488,15 @@ const pic=(it,cls)=>it.img?`<img class="${cls||''}" src="${it.img}" alt="${esc(i
 /* ---------- 庫存 ---------- */
 const SK_STORE='live1220_stock';
 let stock=Object.assign({},STOCK_DEFAULT,store.get(SK_STORE,{}));
+let initStock=Object.assign({},STOCK_DEFAULT,store.get('live1220_init',{}));
 const skey=(id,s)=>id+(s?'|'+s:'');
 const tracked=k=>Object.prototype.hasOwnProperty.call(stock,k);
 const left=k=>tracked(k)?Math.max(0,Number(stock[k])||0):Infinity;
+// 現場還剩幾個＝現場帶來的數量－已經賣出的數量
+const siteLeft=k=>SITE_STOCK[k]==null?null:SITE_STOCK[k]-((Number(initStock[k])||0)-left(k));
 function saveStock(){store.set(SK_STORE,stock)}
 async function refreshStock(){
-  try{const j=await api({action:'stock'});if(j&&j.ok&&j.stock){stock=Object.assign({},STOCK_DEFAULT,j.stock);saveStock();renderGrid();renderCart()}}catch(e){}
+  try{const j=await api({action:'stock'});if(j&&j.ok&&j.stock){stock=Object.assign({},STOCK_DEFAULT,j.stock);saveStock();if(j.init){initStock=Object.assign({},STOCK_DEFAULT,j.init);store.set('live1220_init',initStock)}renderGrid();renderCart()}}catch(e){}
 }
 
 /* ---------- 示範模式：模擬收單程式 ---------- */
@@ -498,7 +504,7 @@ if(DEMO){
   $('demoBar').hidden=false;
   const db=[];const ds=Object.assign({},STOCK_DEFAULT);
   window.__api=d=>new Promise(r=>setTimeout(r,400)).then(()=>{
-    if(d.action==='stock')return {ok:true,stock:Object.assign({},ds)};
+    if(d.action==='stock')return {ok:true,stock:Object.assign({},ds),init:Object.assign({},STOCK_DEFAULT)};
     if(d.action==='summary'){const tr=db.filter(o=>o.payment==='匯款').reduce((a,o)=>a+o.total,0);return {ok:true,orders:db.length,cash:db.reduce((a,o)=>a+o.total,0)-tr,transfer:tr}}
     if(d.action==='sale'){if(db.find(o=>o.orderId===d.orderId))return {ok:true,dup:true,mailed:!!d.email};db.push(d);Object.entries(d.stockUse||{}).forEach(([k,n])=>{if(k in ds)ds[k]-=n});return {ok:true,mailed:!!d.email}}
     if(d.action==='mb'){if(db.find(o=>o.orderId===d.orderId))return {ok:true,dup:true,mailed:true};const s=Object.keys(d.stockUse||{}).filter(k=>!(ds[k]>0));if(s.length)return {ok:false,sold:true,error:'已售完：'+s.join('、')};db.push(d);Object.keys(d.stockUse).forEach(k=>ds[k]-=1);return {ok:true,mailed:true}}
@@ -515,7 +521,9 @@ async function api(d){
 /* ---------- 商品 ---------- */
 function itemStockText(it){
   if(it.opts.length===1){const ks=it.opts[0][2].map(v=>skey(it.id,v)).filter(tracked);if(!ks.length)return '';const n=ks.reduce((a,k)=>a+left(k),0);return n?`現貨 ${n}`:'現貨售完'}
-  const k=skey(it.id);if(!tracked(k))return '';const n=left(k);return n?`現貨 ${n}`:(it.noBack?'已售完':'現貨售完');
+  const k=skey(it.id);if(!tracked(k))return '';const n=left(k);
+  if(n&&SITE_STOCK[k]!=null){const sl=siteLeft(k);return sl>0?`現場 ${sl}・總 ${n}`:`現場賣完・回總部拿（總 ${n}）`}
+  return n?`現貨 ${n}`:(it.noBack?'已售完':'現貨售完');
 }
 function renderGrid(){
   if(mode==='mb'){
@@ -523,7 +531,7 @@ function renderGrid(){
     $('grid').querySelectorAll('.prod').forEach(b=>b.onclick=()=>openOpt(b.dataset.id));
     return;
   }
-  $('grid').innerHTML=GROUPS.map(([g,title])=>`<h3 class="grp">${title}</h3><div class="grid">${ITEMS.filter(it=>it.group===g).map(it=>{const st=itemStockText(it);return `<button class="prod${it.id==='combo'?' combo':''}${st.includes('完')?' out':''}" data-id="${it.id}">${pic(it)}<div class="pi">${it.id==='combo'?'<span class="tag">組合優惠</span>':''}${it.id==='cal'?'<span class="tag red">現場限定</span>':''}<div class="pn">${esc(it.name)}</div>${it.sub?`<div class="psub">${esc(it.sub)}</div>`:''}<div class="pp">${it.price==null?'<span class="tbd">售價待確認</span>':money(it.price)}</div>${it.id.startsWith('sock')?`<div class="deal">任選兩雙 ${money(SOCK_PAIR)}</div>`:''}${st?`<div class="stk${st.includes('完')?' none':''}">${st}</div>`:''}</div></button>`}).join('')}</div>`).join('');
+  $('grid').innerHTML=GROUPS.map(([g,title])=>`<h3 class="grp">${title}</h3><div class="grid">${ITEMS.filter(it=>it.group===g).map(it=>{const st=itemStockText(it);return `<button class="prod${it.id==='combo'?' combo':''}${/已售完|現貨售完/.test(st)?' out':''}" data-id="${it.id}">${pic(it)}<div class="pi">${it.id==='combo'?'<span class="tag">組合優惠</span>':''}${it.id==='cal'?'<span class="tag red">現場限定</span>':''}<div class="pn">${esc(it.name)}</div>${it.sub?`<div class="psub">${esc(it.sub)}</div>`:''}<div class="pp">${it.price==null?'<span class="tbd">售價待確認</span>':money(it.price)}</div>${it.id.startsWith('sock')?`<div class="deal">任選兩雙 ${money(SOCK_PAIR)}</div>`:''}${st?`<div class="stk${/已售完|現貨售完/.test(st)?' none':/總部/.test(st)?' hq':''}">${st}</div>`:''}</div></button>`}).join('')}</div>`).join('');
   $('grid').querySelectorAll('.prod').forEach(b=>b.onclick=()=>openOpt(b.dataset.id));
 }
 let pick={};
@@ -534,6 +542,8 @@ function optHint(it){
   const short=[];let shown=false;
   keys.forEach(c=>{if(!c.key||!tracked(c.key))return;shown=true;const av=Math.max(0,left(c.key)-usedInCart(c.key));if(pick.qty>av)short.push({...c,av,over:pick.qty-av})});
   if(!shown){el.innerHTML='';return}
+  const sk=keys[0]&&keys[0].key;
+  if(!short.length&&sk&&SITE_STOCK[sk]!=null){const sl=siteLeft(sk)-usedInCart(sk);if(pick.qty>sl){el.innerHTML=`<p class="warn">⚠️ 現場${sl>0?'只剩 '+sl+' 個':'已經賣完'}，${sl>0?'超出的 '+(pick.qty-sl)+' 個':'這 '+pick.qty+' 個'}請回總部拿貨（總庫存還有 ${Math.max(0,left(sk)-usedInCart(sk))} 個）。</p>`;return}}
   if(!short.length){el.innerHTML=it.id==='combo'?'<p class="okhint">已選的尺寸現貨充足</p>':`<p class="okhint">現貨充足（可再賣 ${Math.max(0,left(keys[0].key)-usedInCart(keys[0].key))} 件）</p>`;return}
   if(it.noBack){el.innerHTML=`<p class="warn">現貨只剩 ${short[0].av} 件，無法再加。</p>`;return}
   el.innerHTML=it.id==='combo'?`<p class="warn">⚠️ ${short.map(c=>`${esc(c.label)} 現貨剩 ${c.av}`).join('、')}，不足的部分會轉為<b>後續領取</b>，結帳時要填取貨分校。</p>`
