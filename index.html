@@ -110,22 +110,22 @@ body.mb .bags,body.mb .crow.gift,body.mb .crow.hint{display:none}
 .prod .sold{display:inline-block;margin-top:3px;font-size:12px;font-weight:900;color:#fff;background:#b42318;border-radius:6px;padding:1px 8px}
 .prod.incart{border-color:#60a5fa}
 .prod .inc{display:inline-block;margin-top:3px;font-size:12px;font-weight:900;color:#1d4ed8;background:#dbeafe;border-radius:6px;padding:1px 8px}
-/* 🎁 公關＝淺黃色 */
-body.pr{background:#fffbeb}
-body.pr .top,body.pr .bar{background:#fde68a;color:#422006}
-body.pr .top .brand small{color:#92400e}
-body.pr .chip{background:#ffffff8c;border-color:#d9a40640;color:#422006}
-body.pr .chip b{color:#b45309}
-body.pr .modesw{background:#ffffff8c;border-color:#d9a40640}
-body.pr .modesw button{color:#713f12}
-body.pr .modesw button.on{background:#ca8a04;color:#fff}
-body.pr .bar small{color:#92400e}
-body.pr .bar button{background:#ca8a04;color:#fff}
-body.pr h2.step span{background:#ca8a04}
-body.pr .panel{border:2px solid #fde68a}
-.prpanel{border:2px solid #fcd34d!important}
-.btn.prbtn{background:#eab308;color:#422006}
-.badge.p{background:#fef3c7;color:#92400e}
+/* 🎁 公關＝橘黃色（#E79F43） */
+body.pr{background:#fdf4e7}
+body.pr .top,body.pr .bar{background:#e79f43;color:#3b1f00}
+body.pr .top .brand small{color:#6b3800}
+body.pr .chip{background:#ffffff59;border-color:#7a3d0033;color:#3b1f00}
+body.pr .chip b{color:#7a3d00}
+body.pr .modesw{background:#ffffff4d;border-color:#7a3d0033}
+body.pr .modesw button{color:#4a2600}
+body.pr .modesw button.on{background:#fff;color:#b45f06}
+body.pr .bar small{color:#5c3000}
+body.pr .bar button{background:#fff;color:#b45f06}
+body.pr h2.step span{background:#d4862b}
+body.pr .panel{border:2px solid #f3c88c}
+.prpanel{border:2px solid #e79f43!important}
+.btn.prbtn{background:#e79f43;color:#3b1f00}
+.badge.p{background:#fbe3c3;color:#8a4500}
 /* 🐷 存錢筒＝粉藍色 */
 body.mb{background:#eff6ff}
 body.mb .top,body.mb .bar{background:#bfdbfe;color:#0c2d57}
@@ -145,8 +145,8 @@ body.mb .panel{border:2px solid #bfdbfe}
 .modesw{display:flex;background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px;padding:3px}
 .modesw button{border:0;background:none;color:#cfd9e6;font-weight:800;border-radius:999px;padding:5px 14px;font-size:14px}
 .modesw button.on{background:var(--orange);color:var(--navy)}
-.prbar{background:#fef3c7;color:#854d0e;font-weight:800;text-align:center;padding:9px 12px;font-size:15px;border-bottom:2px solid #fcd34d}
-.prbar button{border:1.5px solid #ca8a04;background:#fff;color:#854d0e;border-radius:999px;padding:3px 12px;font-weight:800;margin-left:6px}
+.prbar{background:#f8d7aa;color:#5c3000;font-weight:800;text-align:center;padding:9px 12px;font-size:15px;border-bottom:2px solid #e79f43}
+.prbar button{border:1.5px solid #d4862b;background:#fff;color:#8a4500;border-radius:999px;padding:3px 12px;font-weight:800;margin-left:6px}
 body.pr .bags,body.pr .crow.gift,body.pr .crow.hint{display:none}
 .prwarn{background:#fdeee8;color:#b42318;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;margin-bottom:10px}
 .prod .tag{display:inline-block;background:var(--orange);color:var(--navy);font-size:11px;font-weight:900;border-radius:999px;padding:1px 8px;margin-bottom:3px}
@@ -634,7 +634,7 @@ function renderCart(){
   $('cart').querySelectorAll('.qty button').forEach(b=>b.onclick=()=>{const r=cart[+b.dataset.i];const d=+b.dataset.d;
     if(d>0&&ITEM(r.id).noBack){const k=rkey(r);if(tracked(k)&&cart.filter(x=>rkey(x)===k).reduce((a,x)=>a+x.qty,0)+giftNeed(k)>=left(k)){toast(ITEM(r.id).name+' 沒有更多庫存了');return}}
     r.qty+=d;if(r.qty<1)cart.splice(+b.dataset.i,1);else if(r.qty>99)r.qty=99;renderCart()});
-  const t=sum();$('total').textContent=money(t);$('barTotal').textContent=money(t);$('barN').textContent=cart.length?`共 ${count()} 件${sp.gifts.length?'・含贈品':''}・應收`:'尚未選購';
+  const t=sum();$('total').textContent=money(t);$('barTotal').textContent=money(t);$('barN').textContent=cart.length?`共 ${count()} 件${sp.gifts.length?'・含贈品':''}${mode==='pr'?'・公關價值':'・應收'}`:'尚未選購';
   $('clearCart').hidden=!cart.length;
   const back=[...sp.rows.values()].some(x=>x.back>0)||sp.gifts.some(g=>g.back>0);
   $('pickPanel').hidden=!back;$('pickStep').hidden=!back;
@@ -917,7 +917,7 @@ $('prSubmit').onclick=()=>{
     const queued=!res;if(queued)enqueue(o);
     Object.entries(o.stockUse).forEach(([k,n])=>{if(tracked(k))stock[k]=(Number(stock[k])||0)-n});saveStock();
     logSale(o,queued);
-    openCf(`<div class="done"><div class="ok${queued?' wait':''}" style="${queued?'':'background:#eab308'}">${queued?'⏳':'🎁'}</div><h3>${queued?'已暫存在這台裝置':'公關贈送已記錄'}</h3><div class="oid">${esc(o.orderId)}</div>
+    openCf(`<div class="done"><div class="ok${queued?' wait':''}" style="${queued?'':'background:#e79f43'}">${queued?'⏳':'🎁'}</div><h3>${queued?'已暫存在這台裝置':'公關贈送已記錄'}</h3><div class="oid">${esc(o.orderId)}</div>
     <p class="big">${esc(o.recipient)}｜共 ${o.qty} 件</p>${queued?'<p style="color:#d9480f;font-size:14px">網路恢復後會自動上傳。</p>':''}
     <div class="row2" style="margin-top:12px"><button class="btn ghost" id="prAgain">再記一筆公關</button><button class="btn dark" id="prBack">回到販售 →</button></div></div>`,true);
     const clear=()=>{cart=[];['prTo','prMemo'].forEach(id=>$(id).value='');$('prType').selectedIndex=0;renderCart();renderGrid();closeCf()};
