@@ -748,7 +748,7 @@ function fail(msg,el){$('err').textContent=msg;if(el){el.classList.add('need');e
 $('submit').onclick=()=>mode==='mb'?mbSubmit():saleSubmit();
 function saleSubmit(){
   $('err').textContent='';
-  if(!cart.some(r=>!isBag(r))){fail('請先點選顧客購買的商品');$('grid').scrollIntoView({behavior:'smooth'});return}
+  if(!cart.length){fail('請先點選顧客購買的商品或袋子');$('grid').scrollIntoView({behavior:'smooth'});return}
   const v=id=>$(id).value.trim();
   const sp=split();
   const back=[...sp.rows.values()].some(x=>x.back>0)||sp.gifts.some(g=>g.back>0);
